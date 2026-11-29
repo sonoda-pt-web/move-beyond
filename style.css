@@ -201,6 +201,15 @@ ul, ol { padding: 0; list-style: none; }
 @keyframes fade { from { opacity: 0; } }
 
 .hero__cta .btn { flex: 1 1 0; padding: 0 12px; white-space: nowrap; }
+/* 目的から選ぶ：スマホは縦1列 */
+.hero__purpose { margin-top: 18px; animation: fade .8s .85s both; }
+.hero__purpose-title {
+  font-family: var(--sub); font-size: 12px; font-weight: 700; letter-spacing: .08em;
+  margin-bottom: 8px;
+}
+.hero__purpose-list { display: flex; flex-direction: column; gap: 8px; }
+.hero__purpose-list .btn { width: 100%; min-height: 44px; }
+.hero__purpose-list .btn > span { display: inline-block; } /* 文節の途中で改行しない */
 .hero__visual {
   position: relative; z-index: 1; order: -1;
   /* スマホでは見出し〜ボタンが1画面に収まるよう、残りの高さを画像に割り当てる */
@@ -302,6 +311,8 @@ ul, ol { padding: 0; list-style: none; }
 .program { background: var(--gray-1); }
 .program-card { background: var(--white); border: var(--line) solid var(--black); }
 .program-card + .program-card { margin-top: 56px; }
+/* 目的から選ぶのリンク先。固定ヘッダー分は html の scroll-padding-top で確保済み。ここでは少し余白を足す */
+.program-card { scroll-margin-top: 16px; }
 .program-card__img { border-bottom: var(--line) solid var(--black); }
 .program-card__body { padding: 28px 22px 30px; }
 .program-card__cta { margin-top: 24px; width: 100%; }
@@ -575,6 +586,7 @@ ul, ol { padding: 0; list-style: none; }
   .hero__desc { font-size: 17px; margin-bottom: 32px; }
   .hero__lead { font-size: 16px; margin: 0 0 14px; }
   .hero__cta .btn { flex: 0 0 auto; padding: 0 22px; }
+  .hero__purpose { margin-top: 28px; }
 
   .concept .container { display: grid; grid-template-columns: 1fr 1fr; column-gap: 64px; }
   .concept .sec-head { grid-column: 1 / -1; }
@@ -612,6 +624,8 @@ ul, ol { padding: 0; list-style: none; }
 @media (min-width: 1024px) {
   :root { --header-h: 72px; }
   .hero { padding-top: var(--header-h); }
+  .hero__purpose-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hero__purpose-list .btn { flex-wrap: wrap; align-content: center; gap: 0; height: 100%; padding: 8px; font-size: 12px; letter-spacing: .02em; line-height: 1.5; text-align: center; }
   .menu-btn { display: none; }
   .nav {
     position: static; inset: auto; clip-path: none; visibility: visible;
@@ -631,7 +645,7 @@ ul, ol { padding: 0; list-style: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
   html { scroll-behavior: auto; }
-  .reveal.is-in, .hero__title .line > span, .hero__lead, .hero__desc, .hero__cta, .hero__visual { animation: none; }
+  .reveal.is-in, .hero__title .line > span, .hero__lead, .hero__desc, .hero__cta, .hero__purpose, .hero__visual { animation: none; }
   .marquee__track { animation: none; }
 }
 
