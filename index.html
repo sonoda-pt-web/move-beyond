@@ -442,6 +442,34 @@
           <p class="reserve__en reveal">READY TO<br><span>MOVE?</span></p>
           <p class="reserve__lead reveal">まずは体験セッションから。<br>あなたの「動き」を一緒に見つめ直しましょう。</p>
 
+          <!-- 来店前の5問チェック（質問の中身は script.js の CHECK_QUESTIONS） -->
+          <div class="precheck" id="precheck" role="region" aria-labelledby="precheck-title" hidden>
+            <p class="precheck__title" id="precheck-title">来店前の5問チェック</p>
+            <div class="precheck__intro">
+              <p class="precheck__text">1分ほどで終わります。回答は、予約フォームから送信するまでお店には届きません。</p>
+              <button type="button" class="btn btn--accent btn--full precheck__start">はじめる<span class="arrow">→</span></button>
+              <p class="precheck__note">チェックをせずに、下のフォームからそのまま予約もできます。</p>
+            </div>
+            <form class="precheck__form" novalidate autocomplete="off" hidden>
+              <p class="precheck__progress" id="precheck-progress"></p>
+              <div class="precheck__bar" aria-hidden="true"><i></i></div>
+              <div class="precheck__questions"></div>
+              <p class="field-error" id="precheck-error" role="alert"></p>
+              <div class="precheck__actions">
+                <button type="button" class="btn btn--invert precheck__back">戻る</button>
+                <button type="submit" class="btn btn--accent precheck__next">次へ<span class="arrow">→</span></button>
+              </div>
+            </form>
+            <div class="precheck__result" hidden>
+              <p class="precheck__heading" id="precheck-result-title" tabindex="-1">回答の確認</p>
+              <dl class="form-confirm__list precheck__list"></dl>
+              <div class="form-confirm__actions">
+                <button type="button" class="btn btn--accent btn--full precheck__apply">この内容で予約へ進む<span class="arrow">→</span></button>
+                <button type="button" class="btn btn--invert btn--full precheck__edit">修正する</button>
+              </div>
+            </div>
+          </div>
+
           <form class="reserve-form reveal" novalidate>
             <p class="form-legend"><span class="req">必須</span>は入力が必要な項目です。</p>
             <div class="field">
@@ -484,6 +512,11 @@
               <input type="tel" id="f-tel" name="tel" autocomplete="tel" inputmode="tel" placeholder="例：090-1234-5678" aria-describedby="f-tel-error">
               <p class="field-error" id="f-tel-error"></p>
             </div>
+            <div class="field">
+              <label for="f-message">ご相談内容<span class="opt">任意</span></label>
+              <textarea id="f-message" name="message" rows="6" aria-describedby="f-message-hint"></textarea>
+              <p class="field-hint" id="f-message-hint">※ 5問チェックの回答はここに入ります。書き直しや削除もできます。</p>
+            </div>
             <div class="privacy" id="f-privacy">
               <p class="privacy__title">個人情報の取り扱いについて</p>
               <p>このフォームはデモです。入力内容は外部に送信されず、どこにも保存されません。確認画面・完了画面もこのページの中だけで表示しています。</p>
@@ -502,6 +535,7 @@
               <div><dt>ご希望のプログラム</dt><dd data-confirm="program"></dd></div>
               <div><dt>ご希望日</dt><dd data-confirm="date"></dd></div>
               <div><dt>ご希望の時間帯</dt><dd data-confirm="time"></dd></div>
+              <div><dt>ご相談内容</dt><dd data-confirm="message"></dd></div>
             </dl>
             <p class="form-confirm__note">※ デモのため、送信しても入力内容は外部に送られず、保存もされません。</p>
             <div class="form-confirm__actions">
