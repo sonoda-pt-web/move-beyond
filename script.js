@@ -69,6 +69,7 @@
 
   /* ---- Program buttons: preselect the program in the form ---- */
   const programSelect = form.querySelector('select[name="program"]');
+  const message = form.querySelector('#f-message');
   document.querySelectorAll('[data-program]').forEach((btn) => {
     btn.addEventListener('click', () => {
       programSelect.value = btn.dataset.program;
@@ -150,6 +151,7 @@
       program: labelOf(programSelect),
       date: formatDate(fields.date.value),
       time: labelOf(fields.time),
+      message: message.value.trim() || '未入力',
     };
     confirmBox.querySelectorAll('[data-confirm]').forEach((dd) => { dd.textContent = values[dd.dataset.confirm]; });
   };
@@ -196,4 +198,129 @@
     fields.name.focus({ preventScroll: true });
     fields.name.scrollIntoView({ block: 'center' });
   });
+
+  /* ---- 来店前の5問チェック（回答は送信・保存せず、フォームの「ご相談内容」に入れるだけ） ----
+     お店に合わせて変えるときは、下の質問と選択肢を書き換える。
+     multi: 複数選択／none: ほかの選択肢と同時に選べないもの。「その他」は全問に自動で付く */
+  const CHECK_QUESTIONS = [
+    { label: 'トレーニングの経験', text: 'トレーニングの経験はありますか？', options: ['初めて', '少しある', '続けている'] },
+    { label: '今の運動頻度', text: '今、どのくらい運動していますか？', options: ['ほぼなし', '週1〜2回', '週3回以上'] },
+    { label: '目的', text: '目的を教えてください', multi: true, options: ['姿勢', '腰や肩の不調', '柔軟性', '体力づくり', '競技のため'] },
+    { label: '気になる部位', text: '気になる部位はありますか？', multi: true, options: ['首・肩', '腰', '股関節・膝', '特になし'], none: '特になし' },
+    { label: '通院中の病気やケガ', text: '通院中の病気やケガはありますか？', options: ['ない', 'ある'] },
+  ];
+  const precheck = document.getElementById('precheck');
+  const pc = (name) => precheck.querySelector(`.precheck__${name}`);
+  const pcForm = pc('form');
+  const pcError = document.getElementById('precheck-error');
+  const total = CHECK_QUESTIONS.length;
+  let current = 0;
+  let inserted = ''; /* 前回フォームに入れた文（やり直したときに差し替える） */
+
+  const el = (tag, props = {}, ...children) => {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...children);
+    return node;
+  };
+
+  const questions = CHECK_QUESTIONS.map((q, i) => {
+    const legend = el('legend', { className: 'precheck__heading', tabIndex: -1 }, q.text);
+    if (q.multi) legend.append(el('span', { className: 'precheck__multi' }, '（複数選択できます）'));
+    const inputs = [];
+    const choice = (value) => {
+      const input = el('input', { type: q.multi ? 'checkbox' : 'radio', name: `check-${i + 1}`, value });
+      inputs.push(input);
+      return el('label', { className: 'precheck__option' }, input, el('span', {}, value));
+    };
+    const labels = q.options.map(choice);
+    const otherLabel = choice('その他（自由記入）');
+    const other = inputs[inputs.length - 1];
+    const text = el('input', { type: 'text', className: 'precheck__other', maxLength: 100, hidden: true });
+    text.setAttribute('aria-label', `${q.label}：その他の内容`);
+    text.setAttribute('aria-describedby', 'precheck-error');
+    const box = el('fieldset', { className: 'precheck__question', hidden: true }, legend, ...labels, otherLabel, text);
+    box.setAttribute('aria-describedby', 'precheck-progress');
+    /* エラーは入力した時点で消す（「次へ」を押す瞬間に画面がずれないように） */
+    text.addEventListener('input', () => { pcError.textContent = ''; });
+    box.addEventListener('change', (e) => {
+      if (e.target === text) return;
+      if (q.none && e.target.checked) {
+        const isNone = e.target.value === q.none;
+        inputs.forEach((input) => { if (input !== e.target && (isNone || input.value === q.none)) input.checked = false; });
+      }
+      text.hidden = !other.checked;
+      pcError.textContent = '';
+    });
+    pc('questions').append(box);
+    return {
+      box, legend, inputs, text,
+      validate: () => {
+        if (!inputs.some((input) => input.checked)) return ['1つ選んでください。', inputs[0]];
+        if (other.checked && !text.value.trim()) return ['「その他」の内容を入力してください。', text];
+        return null;
+      },
+      answer: () => inputs.filter((input) => input.checked)
+        .map((input) => (input === other ? `その他（${text.value.trim()}）` : input.value)).join('、'),
+    };
+  });
+
+  const showCheck = (view) => {
+    pc('intro').hidden = view !== 'intro';
+    pcForm.hidden = view !== 'form';
+    pc('result').hidden = view !== 'result';
+  };
+  const focusCheck = (target) => {
+    target.focus({ preventScroll: true });
+    precheck.scrollIntoView({ block: 'start' });
+  };
+  const showQuestion = (i) => {
+    current = i;
+    questions.forEach((q, n) => { q.box.hidden = n !== i; });
+    pc('progress').textContent = `${i + 1} / ${total}`;
+    pc('bar').firstElementChild.style.width = `${((i + 1) / total) * 100}%`;
+    pcError.textContent = '';
+    showCheck('form');
+    focusCheck(questions[i].legend);
+  };
+
+  pc('start').addEventListener('click', () => showQuestion(0));
+  pc('edit').addEventListener('click', () => showQuestion(0));
+  pc('back').addEventListener('click', () => {
+    if (current > 0) { showQuestion(current - 1); return; }
+    showCheck('intro');
+    focusCheck(pc('start'));
+  });
+  pcForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const error = questions[current].validate();
+    if (error) {
+      pcError.textContent = error[0];
+      error[1].focus();
+      return;
+    }
+    if (current < total - 1) { showQuestion(current + 1); return; }
+    pc('list').replaceChildren(...questions.map((q, i) => el('div', {},
+      el('dt', {}, CHECK_QUESTIONS[i].label), el('dd', {}, q.answer()))));
+    showCheck('result');
+    focusCheck(document.getElementById('precheck-result-title'));
+  });
+  pc('apply').addEventListener('click', () => {
+    const summary = ['【来店前の5問チェック】', ...questions.map((q, i) => `・${CHECK_QUESTIONS[i].label}：${q.answer()}`)].join('\n');
+    /* 自分で書いた文は消さず、前回入れた回答だけを差し替える */
+    if (inserted && message.value.includes(inserted)) message.value = message.value.replace(inserted, () => summary);
+    else message.value = message.value.trim() ? `${message.value.trimEnd()}\n\n${summary}` : summary;
+    inserted = summary;
+    showStep('input');
+    fields.name.focus({ preventScroll: true });
+    form.scrollIntoView({ block: 'start' });
+  });
+  /* 予約フォームを送信したら、チェックの回答も消す */
+  form.addEventListener('reset', () => {
+    pcForm.reset();
+    questions.forEach((q) => { q.text.hidden = true; });
+    pc('list').replaceChildren();
+    inserted = '';
+    showCheck('intro');
+  });
+  precheck.hidden = false;
 })();
